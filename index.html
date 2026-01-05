@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>Sloane's First Grade Routine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #e8f4ff 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .title {
+            font-size: 36px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #9b59b6, #e91e63);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .date {
+            font-size: 18px;
+            color: #666;
+        }
+        
+        .character {
+            text-align: center;
+            font-size: 80px;
+            margin: 20px 0;
+        }
+        
+        .stats {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #9b59b6;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #9b59b6;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .task {
+            background: #f5f5f5;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            border-left: 5px solid #9b59b6;
+            cursor: pointer;
+        }
+        
+        .task.completed {
+            background: #e8f5e9;
+            opacity: 0.8;
+        }
+        
+        .task-emoji {
+            font-size: 30px;
+            margin-right: 15px;
+        }
+        
+        .task-info {
+            flex-grow: 1;
+        }
+        
+        .task-time {
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .task-name {
+            font-size: 16px;
+            color: #333;
+        }
+        
+        .checkbox {
+            width: 35px;
+            height: 35px;
+            border: 3px solid #333;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background: white;
+        }
+        
+        .checkbox.checked {
+            background: #4CAF50;
+            border-color: #4CAF50;
+            color: white;
+        }
+        
+        .badge {
+            background: #f5f5f5;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .badge.earned {
+            background: linear-gradient(135deg, #fff9c4, #ffeb3b);
+        }
+        
+        .badge-icon {
+            font-size: 35px;
+            margin-right: 12px;
+        }
+        
+        .badge-info {
+            flex-grow: 1;
+        }
+        
+        .badge-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .badge-desc {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .badge-progress {
+            font-weight: bold;
+            color: #9b59b6;
+        }
+        
+        .debug {
+            background: #ffe0e0;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-size: 12px;
+            display: block;
+        }
+        
+        .parent-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: #666;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 20px;
+            opacity: 0.3;
+        }
+        
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            position: absolute;
+            animation: confetti-fall 3s linear forwards;
+            pointer-events: none;
+            z-index: 1000;
+        }
+        
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Celebration Modal */
+        .celebration-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+        
+        .celebration-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: modalPop 0.5s ease;
+        }
+        
+        @keyframes modalPop {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .celebration-emoji {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+        
+        .celebration-message {
+            font-size: 28px;
+            color: #9b59b6;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .celebration-submessage {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        .close-btn {
+            background: #9b59b6;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        /* Alarm Notification */
+        .alarm-notification {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            color: white;
+            padding: 30px 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            z-index: 3000;
+            display: none;
+            text-align: center;
+            animation: shake 0.5s infinite;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+            25% { transform: translate(-50%, -50%) rotate(-2deg); }
+            75% { transform: translate(-50%, -50%) rotate(2deg); }
+        }
+        
+        .alarm-emoji {
+            font-size: 60px;
+            margin-bottom: 15px;
+        }
+        
+        .alarm-message {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .alarm-dismiss {
+            background: white;
+            color: #ff6b6b;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="title">Sloane's First Grade Routine</div>
+            <div class="date" id="dateDisplay">Loading...</div>
+        </div>
+        
+        <div class="character">👱‍♀️</div>
+        
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="streak">0</div>
+                <div class="stat-label">🔥 Streak</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="progress">0/12</div>
+                <div class="stat-label">✅ Today</div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">🏆 Badges</div>
+            <div id="badgesContainer">Loading...</div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Daily Tasks</div>
+            <div class="debug" id="debugInfo"></div>
+            <div id="tasksContainer">
+                <p style="text-align: center; color: #999;">Loading tasks...</p>
+            </div>
+        </div>
+    </div>
+    
+    <button class="parent-btn" onclick="resetApp()">⚙️</button>
+    
+    <!-- Celebration Modal -->
+    <div class="celebration-modal" id="celebrationModal">
+        <div class="celebration-content">
+            <div class="celebration-emoji">🎉</div>
+            <div class="celebration-message" id="celebrationMessage"></div>
+            <div class="celebration-submessage">Get some sleep, tomorrow is another fun day! 🌙</div>
+            <button class="close-btn" onclick="closeCelebration()">Awesome!</button>
+        </div>
+    </div>
+    
+    <!-- Alarm Notification -->
+    <div class="alarm-notification" id="alarmNotification">
+        <div class="alarm-emoji">⏰</div>
+        <div class="alarm-message" id="alarmMessage">Time to get ready!</div>
+        <button class="alarm-dismiss" onclick="dismissAlarm()">I'm on it! ✓</button>
+    </div>
+    
+    <script>
+        // Sound Effects System
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            if (type === 'check') {
+                // Happy chirp sound
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 800;
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(1200, audioContext.currentTime + 0.1);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                oscillator.stop(audioContext.currentTime + 0.15);
+            } else if (type === 'bus') {
+                // Fun bus sound - ascending beeps
+                oscillator.type = 'triangle';
+                oscillator.frequency.value = 200;
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(350, audioContext.currentTime + 0.2);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
+                oscillator.stop(audioContext.currentTime + 0.25);
+                
+                setTimeout(function() {
+                    const osc2 = audioContext.createOscillator();
+                    const gain2 = audioContext.createGain();
+                    osc2.type = 'triangle';
+                    osc2.connect(gain2);
+                    gain2.connect(audioContext.destination);
+                    osc2.frequency.value = 220;
+                    gain2.gain.setValueAtTime(0.3, audioContext.currentTime);
+                    osc2.start(audioContext.currentTime);
+                    osc2.frequency.exponentialRampToValueAtTime(380, audioContext.currentTime + 0.2);
+                    gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
+                    osc2.stop(audioContext.currentTime + 0.25);
+                }, 300);
+            } else if (type === 'snack') {
+                // Yummy eating sounds
+                oscillator.type = 'sine';
+                oscillator.frequency.value = 500;
+                gainNode.gain.setValueAtTime(0.25, audioContext.currentTime);
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.08);
+                
+                setTimeout(function() {
+                    const osc2 = audioContext.createOscillator();
+                    const gain2 = audioContext.createGain();
+                    osc2.type = 'sine';
+                    osc2.connect(gain2);
+                    gain2.connect(audioContext.destination);
+                    osc2.frequency.value = 600;
+                    gain2.gain.setValueAtTime(0.25, audioContext.currentTime);
+                    osc2.start(audioContext.currentTime);
+                    osc2.stop(audioContext.currentTime + 0.08);
+                }, 120);
+                
+                setTimeout(function() {
+                    const osc3 = audioContext.createOscillator();
+                    const gain3 = audioContext.createGain();
+                    osc3.type = 'sine';
+                    osc3.connect(gain3);
+                    gain3.connect(audioContext.destination);
+                    osc3.frequency.value = 550;
+                    gain3.gain.setValueAtTime(0.25, audioContext.currentTime);
+                    osc3.start(audioContext.currentTime);
+                    osc3.stop(audioContext.currentTime + 0.08);
+                }, 240);
+            } else if (type === 'bedtime') {
+                // Sleepy lullaby descending notes
+                const notes = [523, 494, 466, 440, 392];
+                
+                notes.forEach(function(freq, index) {
+                    setTimeout(function() {
+                        const osc = audioContext.createOscillator();
+                        const gain = audioContext.createGain();
+                        osc.type = 'sine';
+                        osc.connect(gain);
+                        gain.connect(audioContext.destination);
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                        osc.start(audioContext.currentTime);
+                        osc.stop(audioContext.currentTime + 0.4);
+                    }, index * 250);
+                });
+                return;
+            }
+        }
+        
+        function playAlarmSound() {
+            for (let i = 0; i < 3; i++) {
+                setTimeout(function() {
+                    const osc = audioContext.createOscillator();
+                    const gain = audioContext.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioContext.destination);
+                    osc.frequency.value = 800;
+                    gain.gain.setValueAtTime(0.2, audioContext.currentTime);
+                    osc.start(audioContext.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1000, audioContext.currentTime + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.15);
+                    osc.stop(audioContext.currentTime + 0.15);
+                }, i * 200);
+            }
+        }
+        
+        // Get sound type for task
+        function getSoundType(taskId) {
+            if (taskId === 'bus') return 'bus';
+            if (taskId === 'snack') return 'snack';
+            if (taskId === 'bedtime') return 'bedtime';
+            return 'check';
+        }
+        
+        // Confetti Effect
+        function createConfetti() {
+            const colors = ['#9b59b6', '#e91e63', '#20b2aa', '#e74c3c', '#f1c40f', '#3498db'];
+            for (let i = 0; i < 100; i++) {
+                setTimeout(function() {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + '%';
+                    confetti.style.top = '-10px';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+                    confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(function() { 
+                        if (confetti.parentNode) {
+                            confetti.parentNode.removeChild(confetti);
+                        }
+                    }, 3000);
+                }, i * 30);
+            }
+        }
+        
+        // Cotton Candy
+        function createCottonCandy() {
+            const container = document.getElementById('cottonCandyContainer');
+            if (!container) return;
+            
+            for (let i = 0; i < 8; i++) {
+                const candy = document.createElement('div');
+                candy.className = 'cotton-candy';
+                candy.textContent = '🍭';
+                candy.style.left = Math.random() * 100 + '%';
+                candy.style.top = Math.random() * 100 + '%';
+                candy.style.animationDelay = Math.random() * 5 + 's';
+                candy.style.animationDuration = (10 + Math.random() * 10) + 's';
+                container.appendChild(candy);
+            }
+        }
+        
+        // Celebration Messages
+        const inspiringMessages = [
+            "You rocked it today, Sloane!",
+            "Amazing work today, superstar!",
+            "You're doing so great, Sloane!",
+            "What an awesome day, Sloane!",
+            "You crushed it today!",
+            "Super proud of you, Sloane!",
+            "You're unstoppable, Sloane!"
+        ];
+        
+        function showCelebration() {
+            const randomMessage = inspiringMessages[Math.floor(Math.random() * inspiringMessages.length)];
+            document.getElementById('celebrationMessage').textContent = randomMessage;
+            document.getElementById('celebrationModal').style.display = 'flex';
+        }
+        
+        function closeCelebration() {
+            document.getElementById('celebrationModal').style.display = 'none';
+        }
+        
+        // Simple task list
+        const TASKS = [
+            { id: 'wake', emoji: '☀️', time: '6:00 AM', name: 'Wake Up' },
+            { id: 'breakfast', emoji: '🥞', name: 'Eat Breakfast' },
+            { id: 'dressed', emoji: '👗', name: 'Get Dressed' },
+            { id: 'bathroom', emoji: '🪥', name: 'Bathroom & Brush Teeth' },
+            { id: 'backpack', emoji: '🎒', name: 'Pack Backpack and Water Bottle' },
+            { id: 'bus', emoji: '🚌', time: '7:00 AM', name: 'Catch the Bus (Optional)', optional: true },
+            { id: 'school', emoji: '🌟', name: 'Have a Great Day at School!' },
+            { id: 'snack', emoji: '🍎', time: '3:20 PM', name: 'After School Snack' },
+            { id: 'homework', emoji: '📝', name: 'Homework Time' },
+            { id: 'tv', emoji: '📺', name: 'TV Time' },
+            { id: 'dinner', emoji: '🍽️', time: '6:30 PM', name: 'Dinner' },
+            { id: 'bath', emoji: '🛁', time: '7:30 PM', name: 'Bath Time' },
+            { id: 'bedtime', emoji: '🌙', time: '8:00 PM', name: 'Bedtime' }
+        ];
+        
+        // Get today's date key
+        function getTodayKey() {
+            const d = new Date();
+            return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+        }
+        
+        // Load data
+        function loadData() {
+            try {
+                const saved = localStorage.getItem('sloaneData');
+                return saved ? JSON.parse(saved) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+        
+        // Save data
+        function saveData(data) {
+            try {
+                localStorage.setItem('sloaneData', JSON.stringify(data));
+            } catch (e) {
+                alert('Error saving data: ' + e.message);
+            }
+        }
+        
+        // Get completed tasks for today
+        function getTodayTasks() {
+            const data = loadData();
+            const key = getTodayKey();
+            return data[key] || [];
+        }
+        
+        // Update date display
+        function updateDate() {
+            const d = new Date();
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            document.getElementById('dateDisplay').textContent = 
+                days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate();
+        }
+        
+        // Render all tasks
+        function renderTasks() {
+            const container = document.getElementById('tasksContainer');
+            const completed = getTodayTasks();
+            
+            container.innerHTML = '';
+            
+            TASKS.forEach(function(task) {
+                const isChecked = completed.indexOf(task.id) >= 0;
+                
+                const div = document.createElement('div');
+                div.className = 'task' + (isChecked ? ' completed' : '');
+                div.onclick = function() { toggleTask(task.id); };
+                
+                let html = '<div class="task-emoji">' + task.emoji + '</div>';
+                html += '<div class="task-info">';
+                if (task.time) {
+                    html += '<div class="task-time">' + task.time + '</div>';
+                }
+                html += '<div class="task-name">' + task.name + '</div>';
+                html += '</div>';
+                html += '<div class="checkbox' + (isChecked ? ' checked' : '') + '">';
+                if (isChecked) html += '✓';
+                html += '</div>';
+                
+                div.innerHTML = html;
+                container.appendChild(div);
+            });
+            
+            updateStats();
+        }
+        
+        // Toggle task
+        function toggleTask(taskId) {
+            const data = loadData();
+            const key = getTodayKey();
+            
+            if (!data[key]) {
+                data[key] = [];
+            }
+            
+            const index = data[key].indexOf(taskId);
+            
+            if (index >= 0) {
+                data[key].splice(index, 1);
+            } else {
+                data[key].push(taskId);
+                
+                // Play sound when checking off
+                playSound(getSoundType(taskId));
+            }
+            
+            saveData(data);
+            renderTasks();
+            
+            // Check for completion
+            const required = TASKS.filter(function(t) { return !t.optional; }).length;
+            const completed = data[key].filter(function(id) {
+                const task = TASKS.find(function(t) { return t.id === id; });
+                return task && !task.optional;
+            }).length;
+            
+            if (completed === required && index < 0) {
+                setTimeout(function() {
+                    showCelebration();
+                }, 500);
+                createConfetti();
+                
+                // Check for All Star Badge on Friday
+                const today = new Date();
+                if (today.getDay() === 5) {
+                    setTimeout(function() {
+                        const bedtimeStreak = calculateBedtimeStreak();
+                        const busCount = calculateBusCountThisWeek();
+                        if (bedtimeStreak >= 5 && busCount >= 3) {
+                            alert('🎉🎉🎉 ALL STAR BADGE EARNED! 🎉🎉🎉\n\nYou got both Sleepy Star AND Bus Ninja this week!\n\nYou earned $5! 💰\n\nAmazing job, Sloane!');
+                        }
+                    }, 2000);
+                }
+            }
+        }
+        
+        // Update statistics
+        function updateStats() {
+            const completed = getTodayTasks();
+            const required = TASKS.filter(function(t) { return !t.optional; });
+            const count = completed.filter(function(id) {
+                const task = TASKS.find(function(t) { return t.id === id; });
+                return task && !task.optional;
+            }).length;
+            
+            document.getElementById('progress').textContent = count + '/' + required.length;
+            
+            // Calculate streak
+            let streak = 0;
+            const data = loadData();
+            const today = new Date();
+            
+            for (let i = 0; i < 30; i++) {
+                const d = new Date(today);
+                d.setDate(d.getDate() - i);
+                const key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+                const dayTasks = data[key] || [];
+                const dayCount = dayTasks.filter(function(id) {
+                    const task = TASKS.find(function(t) { return t.id === id; });
+                    return task && !task.optional;
+                }).length;
+                
+                if (dayCount === required.length) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            
+            document.getElementById('streak').textContent = streak;
+        }
+        
+        // Helper functions for badge calculations
+        function calculateBedtimeStreak() {
+            let streak = 0;
+            const data = loadData();
+            const today = new Date();
+            
+            for (let i = 0; i < 30; i++) {
+                const d = new Date(today);
+                d.setDate(d.getDate() - i);
+                const key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+                const tasks = data[key] || [];
+                if (tasks.indexOf('bedtime') >= 0) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+        
+        function calculateBusCountThisWeek() {
+            const data = loadData();
+            const today = new Date();
+            const dayOfWeek = today.getDay();
+            const daysBack = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            let count = 0;
+            
+            for (let i = 0; i <= daysBack; i++) {
+                const d = new Date(today);
+                d.setDate(d.getDate() - i);
+                const key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+                const tasks = data[key] || [];
+                if (tasks.indexOf('bus') >= 0) {
+                    count++;
+                }
+            }
+            return count;
+        }
+        
+        // Render badges
+        function renderBadges() {
+            const container = document.getElementById('badgesContainer');
+            
+            // Bedtime streak
+            const bedtimeStreak = calculateBedtimeStreak();
+            
+            // Bus count this week
+            const busCount = calculateBusCountThisWeek();
+            
+            const today = new Date();
+            const dayOfWeek = today.getDay();
+            
+            let html = '';
+            
+            // Sleepy Star
+            html += '<div class="badge' + (bedtimeStreak >= 5 ? ' earned' : '') + '">';
+            html += '<div class="badge-icon">⭐</div>';
+            html += '<div class="badge-info">';
+            html += '<div class="badge-name">Sleepy Star Badge</div>';
+            html += '<div class="badge-desc">Complete bedtime 5 days in a row!</div>';
+            html += '</div>';
+            html += '<div class="badge-progress">' + Math.min(bedtimeStreak, 5) + '/5</div>';
+            html += '</div>';
+            
+            // Bus Ninja
+            html += '<div class="badge' + (busCount >= 3 ? ' earned' : '') + '">';
+            html += '<div class="badge-icon">🥷</div>';
+            html += '<div class="badge-info">';
+            html += '<div class="badge-name">Bus Ninja Badge</div>';
+            html += '<div class="badge-desc">Catch the bus 3 days this week!</div>';
+            html += '</div>';
+            html += '<div class="badge-progress">' + Math.min(busCount, 3) + '/3</div>';
+            html += '</div>';
+            
+            // All Star
+            const allStar = bedtimeStreak >= 5 && busCount >= 3 && dayOfWeek === 5;
+            html += '<div class="badge' + (allStar ? ' earned' : '') + '">';
+            html += '<div class="badge-icon">💰</div>';
+            html += '<div class="badge-info">';
+            html += '<div class="badge-name">All Star Badge</div>';
+            html += '<div class="badge-desc">Get both badges in one week = $5!</div>';
+            html += '</div>';
+            html += '<div class="badge-progress">' + (allStar ? 'EARNED! 💵' : 'Not Yet') + '</div>';
+            html += '</div>';
+            
+            container.innerHTML = html;
+        }
+        
+        // Reset app
+        function resetApp() {
+            if (confirm('Reset today\'s progress?')) {
+                const data = loadData();
+                delete data[getTodayKey()];
+                saveData(data);
+                renderTasks();
+                renderBadges();
+            }
+        }
+        
+        // Morning Alarm System
+        function checkMorningRoutine() {
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            const startTime = 6 * 60 + 20; // 6:20 AM
+            const endTime = 7 * 60; // 7:00 AM
+            
+            // Only on school days
+            const dayOfWeek = now.getDay();
+            if (dayOfWeek === 0 || dayOfWeek === 6) return;
+            
+            // Only between 6:20 AM and 7:00 AM
+            if (currentTime >= startTime && currentTime < endTime) {
+                const completed = getTodayTasks();
+                
+                const needsBreakfast = completed.indexOf('breakfast') < 0;
+                const needsDressed = completed.indexOf('dressed') < 0;
+                const needsBathroom = completed.indexOf('bathroom') < 0;
+                const needsBackpack = completed.indexOf('backpack') < 0;
+                
+                if (needsBreakfast || needsDressed || needsBathroom || needsBackpack) {
+                    let message = "Don't forget: ";
+                    const tasks = [];
+                    
+                    if (needsBreakfast) tasks.push('Eat Breakfast');
+                    if (needsDressed) tasks.push('Get Dressed');
+                    if (needsBathroom) tasks.push('Brush Teeth');
+                    if (needsBackpack) tasks.push('Pack Backpack');
+                    
+                    message += tasks.join(', ') + '!';
+                    showAlarm(message);
+                }
+            }
+        }
+        
+        function showAlarm(message) {
+            const alarmDiv = document.getElementById('alarmNotification');
+            document.getElementById('alarmMessage').textContent = message;
+            alarmDiv.style.display = 'block';
+            playAlarmSound();
+        }
+        
+        function dismissAlarm() {
+            document.getElementById('alarmNotification').style.display = 'none';
+        }
+        
+        // Initialize
+        function init() {
+            const debugDiv = document.getElementById('debugInfo');
+            debugDiv.textContent = 'App starting...';
+            
+            try {
+                debugDiv.textContent += '\nUpdating date...';
+                updateDate();
+                
+                debugDiv.textContent += '\nRendering tasks...';
+                renderTasks();
+                
+                debugDiv.textContent += '\nRendering badges...';
+                renderBadges();
+                
+                debugDiv.textContent += '\nStarting alarms...';
+                checkMorningRoutine();
+                setInterval(checkMorningRoutine, 60000);
+                setInterval(checkMorningRoutine, 9 * 60000);
+                
+                debugDiv.textContent = '✅ App loaded successfully!';
+                setTimeout(function() {
+                    debugDiv.style.display = 'none';
+                }, 3000);
+                
+            } catch (e) {
+                console.error('Initialization error:', e);
+                debugDiv.textContent = '❌ Error: ' + e.message + '\nStack: ' + e.stack;
+                debugDiv.style.display = 'block';
+                alert('Error loading app: ' + e.message);
+            }
+        }
+        
+        // Start when ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
